@@ -1,0 +1,14 @@
+<!--
+  Rule ของ IIS URL Rewrite + ARR สำหรับรายงาน rp_followup_03 (ลอกจาก CMS)
+  เพิ่มใน web.config ของเว็บไซต์บนเซิร์ฟเวอร์ ภายใต้ <system.webServer><rewrite><rules>
+  ตัด prefix /followup ออกก่อนส่งต่อ -- .env ต้องตั้ง DJANGO_SCRIPT_NAME=followup
+  port ต้องตรงกับ WAITRESS_PORT ใน .env (5005/5006 royal_web, 5007/5011 CMS)
+-->
+<rule name="FollowUp Reverse Proxy" stopProcessing="true">
+  <match url="^followup(?:/(.*))?$" />
+  <serverVariables>
+    <set name="HTTP_X_FORWARDED_PROTO" value="https" replace="true" />
+    <set name="HTTP_X_FORWARDED_FOR" value="{REMOTE_ADDR}" replace="true" />
+  </serverVariables>
+  <action type="Rewrite" url="http://127.0.0.1:5013/{R:1}" appendQueryString="true" />
+</rule>

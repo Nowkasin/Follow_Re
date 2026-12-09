@@ -1,0 +1,58 @@
+:root {
+  --ink: #1f2933;
+  --muted: #5f6b7a;
+  --line: #c9d1db;
+  --head: #e3e9f2;
+  --sum: #f1f3f6;
+  --item: #fff8e6;
+  --accent: #8b1d2c; /* แดงเลือดหมู มศว */
+  font-family: "Sarabun", "TH Sarabun New", "Leelawadee UI", Tahoma, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f7f9; font-size: 15px; line-height: 1.5; }
+
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between;
+  padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--line);
+}
+.params { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.params label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); gap: 4px; }
+.params input { width: 140px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; color: var(--ink); }
+.actions { display: flex; gap: 8px; }
+button, .btn {
+  display: inline-block; padding: 7px 14px; border: 1px solid var(--accent); border-radius: 6px;
+  background: #fff; color: var(--accent); font: inherit; text-decoration: none; cursor: pointer;
+}
+.params button { background: var(--accent); color: #fff; }
+button:focus-visible, .btn:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.notice, .error { margin: 12px 24px 0; padding: 8px 12px; border-radius: 6px; }
+.notice { background: #eef4ff; color: #1d3f72; }
+.error { background: #fdecec; color: #8a1c1c; }
+
+.page { max-width: 1100px; margin: 16px auto 40px; padding: 24px; background: #fff; border: 1px solid var(--line); }
+.heading { position: relative; text-align: center; margin-bottom: 16px; }
+.heading h1 { font-size: 20px; margin: 0 0 4px; }
+.heading p { margin: 0; }
+.heading .code { position: absolute; right: 0; top: 0; font-size: 12px; color: var(--muted); }
+
+table.report { width: 100%; border-collapse: collapse; }
+.c-org { width: 26%; } .c-type { width: 18%; } .c-item { width: 40%; } .c-amt { width: 16%; }
+.report th, .report td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+.report th { background: var(--head); font-weight: 600; text-align: center; }
+.report .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.report tr.sum td { background: var(--sum); font-weight: 600; }
+.report tr.item td { background: var(--item); font-weight: 600; }
+.report tr.month td { border-top-color: transparent; }
+.report .empty { text-align: center; color: var(--muted); padding: 24px; }
+
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #fff; font-size: 13px; }
+  .no-print { display: none !important; }
+  .page { margin: 0; padding: 0; border: 0; max-width: none; }
+  .report thead { display: table-header-group; }
+  .report tr { break-inside: avoid; }
+  .report tr.sum td, .report tr.item td, .report th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

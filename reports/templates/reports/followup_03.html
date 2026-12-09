@@ -1,0 +1,77 @@
+{% load static %}<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="{% static 'reports/report.css' %}">
+</head>
+<body>
+  <header class="toolbar no-print">
+    <form method="get" class="params" aria-label="พารามิเตอร์รายงาน">
+      <label>รหัสแผนติดตาม
+        <input name="p_FollowPlan_id" value="{{ plan }}" readonly>
+      </label>
+      <label>ปีงบประมาณ
+        <input name="p_ReportYear" value="{{ year }}" readonly>
+      </label>
+    </form>
+    {% if report %}
+    <div class="actions">
+      <a class="btn" href="{% url 'reports:followup_03_excel' %}?{{ query }}">ส่งออก Excel</a>
+      <button type="button" class="btn" onclick="window.print()">พิมพ์ / PDF</button>
+    </div>
+    {% endif %}
+  </header>
+
+  {% for e in errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+
+  {% if report %}
+  <main class="page">
+    <div class="heading">
+      <h1>{{ title }}</h1>
+      <p>รายงานข้อมูล ณ วันที่ {{ report.as_of_thai }}</p>
+      <p>ปีงบประมาณ&nbsp; {{ report.report_year }}</p>
+      <span class="code">{{ code }}</span>
+    </div>
+
+    <table class="report">
+      <colgroup><col class="c-org"><col class="c-type"><col class="c-item"><col class="c-amt"></colgroup>
+      <thead>
+        <tr>
+          <th scope="col">ส่วนงาน</th>
+          <th scope="col">ประเภท/<br>เดือนที่รายงาน</th>
+          <th scope="col">รายการ/<br>รายงาน</th>
+          <th scope="col">จำนวนเงิน</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="sum">
+          <td></td><td></td>
+          <td>จำนวนรายการ {{ report.item_count }}</td>
+          <td></td>
+        </tr>
+        {% for item in report.items %}
+        <tr class="item">
+          <td>{{ item.org }}</td>
+          <td>{{ item.type }}</td>
+          <td>{{ item.name }}</td>
+          <td class="num">{{ item.amount|floatformat:"2g" }}</td>
+        </tr>
+        {% for month, step in item.months %}
+        <tr class="month">
+          <td></td>
+          <td>{{ month }}</td>
+          <td>{{ step }}</td>
+          <td></td>
+        </tr>
+        {% endfor %}
+        {% empty %}
+        <tr><td colspan="4" class="empty">ไม่พบข้อมูลของแผน {{ report.plan_id }} ปีงบประมาณ {{ report.report_year }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+  {% endif %}
+</body>
+</html>

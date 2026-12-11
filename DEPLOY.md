@@ -2,7 +2,7 @@
 
 ลอกรูปแบบจาก CMS: IIS (URL Rewrite + ARR) → waitress (`serve.py`) → Windows Service ด้วย NSSM
 
-ปลายทาง: `https://erpcore.swu.ac.th/followup/` → IIS (ตัด `/followup` ออก) → `127.0.0.1:5013/` → service `Python-FollowUp`
+ปลายทาง: `https://erpcore.swu.ac.th/followup/` → IIS (ตัด `/followup` ออก) → `127.0.0.1:5003/` → service `Python-FollowUp`
 ลิงก์จาก K2: `https://erpcore.swu.ac.th/followup/rp_followup_03/?p_FollowPlan_id=58&p_ReportYear=2570`
 
 ```
@@ -15,7 +15,7 @@ D:\webapps\followup\
 ต่างจาก CMS:
 - ไม่มีฐานข้อมูลของ Django (ไม่มี `db.sqlite3`, `migrate`, ล็อกอิน) อ่าน `SAP_FM` อย่างเดียว ไม่เขียนอะไรลง SQL Server
 - ไม่มี Tailwind ไม่ต้อง build CSS
-- port 5013 (5005/5006 royal_web, 5007/5011 CMS) -- **ตรวจบนเครื่องจริงก่อนว่าว่าง** `Get-NetTCPConnection -LocalPort 5013`
+- port 5003 (5005/5006 royal_web, 5007/5011 CMS) -- **ตรวจบนเครื่องจริงก่อนว่าว่าง** `Get-NetTCPConnection -LocalPort 5003`
 - โค้ดอยู่ที่ GitHub `Nowkasin/Follow_Re` (private) zip มีเฉพาะไฟล์ที่ commit แล้ว
 
 ---
@@ -62,7 +62,7 @@ DJANGO_ALLOWED_HOSTS=erpcore.swu.ac.th,127.0.0.1,localhost
 DJANGO_SCRIPT_NAME=followup
 DJANGO_BEHIND_PROXY=True
 DJANGO_HTTPS=True
-WAITRESS_PORT=5013
+WAITRESS_PORT=5003
 DB_HOST=<SQL_SERVER_HOST>
 DB_NAME=SAP_FM
 DB_USER=<บัญชีที่อ่านได้อย่างเดียว ไม่ควรใช้ sa>
@@ -88,7 +88,7 @@ venv\Scripts\python.exe manage.py check --deploy
 ## 6. ลง Windows Service
 
 ทดสอบด้วยมือก่อน: `venv\Scripts\python.exe serve.py` แล้วเปิด
-`http://127.0.0.1:5013/rp_followup_03/?p_FollowPlan_id=58&p_ReportYear=2570` บนเซิร์ฟเวอร์ (ไม่มี `/followup` นำหน้า)
+`http://127.0.0.1:5003/rp_followup_03/?p_FollowPlan_id=58&p_ReportYear=2570` บนเซิร์ฟเวอร์ (ไม่มี `/followup` นำหน้า)
 เห็นรายงานแล้วกด Ctrl+C ปิด
 
 ```

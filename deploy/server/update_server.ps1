@@ -71,7 +71,7 @@ Start-Sleep 5
 try {
     $envFile = Join-Path $app ".env"
     $portMatch = Select-String -Path $envFile -Pattern "^\s*WAITRESS_PORT\s*=\s*(\d+)"
-    $port = if ($portMatch) { $portMatch.Matches[0].Groups[1].Value } else { "5013" }
+    $port = if ($portMatch) { $portMatch.Matches[0].Groups[1].Value } else { "5003" }
     # IIS ตัด /followup ออกก่อนส่งต่อ ไฟล์ static ตอบได้โดยไม่ต้องต่อ SQL Server
     $code = (Invoke-WebRequest "http://127.0.0.1:$port/static/reports/report.css" -UseBasicParsing).StatusCode
     Write-Host "เว็บตอบ $code - อัปเดตเสร็จ ($(Split-Path $Zip -Leaf))"

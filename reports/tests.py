@@ -121,3 +121,32 @@ class DeployTests(SimpleTestCase):
         self.assertIn('href="/followup/rp_followup_03/excel/?', body)
         headers, _ = call("/")
         self.assertEqual(headers["Location"], "/followup/rp_followup_03/?p_FollowPlan_id=58&p_ReportYear=2570")
+
+    @override_settings(FORCE_SCRIPT_NAME="/followup")
+    @mock.patch("reports.services.db.connect", new=lambda: fake_connect(ROWS[:2]))
+    def test_dev_accepts_prefixed_path_like_iis(self):
+        # เครื่อง dev ไม่มี IIS: wsgi ตัด /followup เอง จึงเปิด /followup/... ได้เหมือนบนเซิร์ฟเวอร์
+        from django.core.handlers.wsgi import WSGIHandler
+        from django.test import RequestFactory
+        from django.urls import set_script_prefix
+
+        from config.wsgi import strip_prefix
+
+        self.addCleanup(set_script_prefix, "/")
+        app = strip_prefix(WSGIHandler(), "/followup")
+
+        def call(path, query=""):
+            out = {}
+            env = RequestFactory()._base_environ(PATH_INFO=path, QUERY_STRING=query)
+            body = b"".join(app(env, lambda status, headers: out.update(status=status, headers=dict(headers))))
+            return out, body.decode("utf-8")
+
+        out, body = call("/followup/rp_followup_03/", "p_FollowPlan_id=58&p_ReportYear=2570")
+        self.assertTrue(out["status"].startswith("200"))
+        self.assertIn('href="/followup/rp_followup_03/excel/?', body)
+        out, _ = call("/followup")
+        self.assertEqual(out["headers"]["Location"], "/followup/rp_followup_03/?p_FollowPlan_id=58&p_ReportYear=2570")
+        out, _ = call("/rp_followup_03/", "p_FollowPlan_id=58&p_ReportYear=2570")  # path ที่ IIS ตัดแล้วยังใช้ได้
+        self.assertTrue(out["status"].startswith("200"))
+        out, _ = call("/followupx/")
+        self.assertTrue(out["status"].startswith("404"))
